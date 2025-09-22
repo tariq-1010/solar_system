@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar System with Asteroid + Kuiper Belt</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: black;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    /* Starfield */
+    .stars {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: twinkle 2s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; }
+      to { opacity: 1; }
+    }
+
+    .solar-system {
+      position: relative;
+      width: 1400px;
+      height: 1400px;
+    }
+
+    /* Sun */
+    .sun {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 90px;
+      height: 90px;
+      margin: -45px;
+      background: radial-gradient(circle, yellow, orange, red);
+      border-radius: 50%;
+      box-shadow: 0 0 50px yellow, 0 0 100px orange;
+    }
+
+    /* Orbits */
+    .orbit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border: 1px dashed rgba(255,255,255,0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Planets */
+    .planet {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      transform: translateX(var(--orbit-radius));
+      animation: orbit linear infinite;
+    }
+
+    .label {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      white-space: nowrap;
+      text-shadow: 0 0 3px black;
+    }
+
+    /* Planet Styles */
+    .mercury { --orbit-radius: 60px; width: 10px; height: 10px; background: gray; animation-duration: 5s; }
+    .venus   { --orbit-radius: 90px; width: 15px; height: 15px; background: gold; animation-duration: 8s; }
+    .earth   { --orbit-radius: 130px; width: 20px; height: 20px; background: deepskyblue; animation-duration: 12s; }
+    .mars    { --orbit-radius: 170px; width: 14px; height: 14px; background: red; animation-duration: 20s; }
+    .jupiter { --orbit-radius: 230px; width: 30px; height: 30px; background: peru; animation-duration: 30s; }
+    .saturn  { --orbit-radius: 290px; width: 26px; height: 26px; background: khaki; animation-duration: 40s; box-shadow: 0 0 0 4px rgba(200,200,150,0.5); }
+    .uranus  { --orbit-radius: 350px; width: 22px; height: 22px; background: lightblue; animation-duration: 50s; }
+    .neptune { --orbit-radius: 410px; width: 22px; height: 22px; background: royalblue; animation-duration: 60s; }
+    .pluto   { --orbit-radius: 470px; width: 8px; height: 8px; background: lightgray; animation-duration: 80s; opacity: 0.7; }
+
+    /* Moon orbit */
+    .moon-orbit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 40px; height: 40px;
+      margin: -20px;
+      border: 1px dashed rgba(255,255,255,0.2);
+      border-radius: 50%;
+      animation: orbit 2s linear infinite;
+    }
+
+    .moon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px; height: 6px;
+      background: lightgray;
+      border-radius: 50%;
+      transform: translateX(20px);
+    }
+
+    /* Asteroid Belt */
+    .asteroid-belt {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 440px; height: 440px;
+      margin: -220px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: orbit 60s linear infinite;
+    }
+
+    .asteroid {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: #aaa;
+      border-radius: 50%;
+    }
+
+    /* Kuiper Belt */
+    .kuiper-belt {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 1200px; height: 1200px;
+      margin: -600px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: orbit 300s linear infinite;
+    }
+
+    .kuiper {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: #b0e0e6; /* icy blue */
+      border-radius: 50%;
+      opacity: 0.8;
+    }
+
+    /* Orbit Animation */
+    @keyframes orbit {
+      from { transform: rotate(0deg) translateX(var(--orbit-radius)) rotate(0deg); }
+      to   { transform: rotate(360deg) translateX(var(--orbit-radius)) rotate(-360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="solar-system">
+    <div class="sun"><div class="label">Sun</div></div>
+
+    <div class="orbit mercury"><div class="planet mercury"><div class="label">Mercury</div></div></div>
+    <div class="orbit venus"><div class="planet venus"><div class="label">Venus</div></div></div>
+
+    <!-- Earth + Moon -->
+    <div class="orbit earth">
+      <div class="planet earth">
+        <div class="label">Earth</div>
+        <div class="moon-orbit"><div class="moon"><div class="label">Moon</div></div></div>
+      </div>
+    </div>
+
+    <div class="orbit mars"><div class="planet mars"><div class="label">Mars</div></div></div>
+
+    <!-- Asteroid Belt -->
+    <div class="asteroid-belt" id="belt"></div>
+
+    <div class="orbit jupiter"><div class="planet jupiter"><div class="label">Jupiter</div></div></div>
+    <div class="orbit saturn"><div class="planet saturn"><div class="label">Saturn</div></div></div>
+    <div class="orbit uranus"><div class="planet uranus"><div class="label">Uranus</div></div></div>
+    <div class="orbit neptune"><div class="planet neptune"><div class="label">Neptune</div></div></div>
+    <div class="orbit pluto"><div class="planet pluto"><div class="label">Pluto</div></div></div>
+
+    <!-- Kuiper Belt -->
+    <div class="kuiper-belt" id="kuiper"></div>
+  </div>
+
+  <script>
+    // Stars
+    const starsContainer = document.querySelector('.stars');
+    for (let i = 0; i < 150; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 3 + 1;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.top = `${Math.random() * 100}vh`;
+      star.style.left = `${Math.random() * 100}vw`;
+      star.style.animationDuration = `${1 + Math.random() * 3}s`;
+      starsContainer.appendChild(star);
+    }
+
+    // Asteroid Belt
+    const belt = document.getElementById('belt');
+    for (let i = 0; i < 120; i++) {
+      const asteroid = document.createElement('div');
+      asteroid.className = 'asteroid';
+      const angle = Math.random() * 2 * Math.PI;
+      const radius = 200 + Math.random() * 40;
+      asteroid.style.top = `${220 + radius * Math.sin(angle)}px`;
+      asteroid.style.left = `${220 + radius * Math.cos(angle)}px`;
+      belt.appendChild(asteroid);
+    }
+
+    // Kuiper Belt
+    const kuiper = document.getElementById('kuiper');
+    for (let i = 0; i < 200; i++) {
+      const icy = document.createElement('div');
+      icy.className = 'kuiper';
+      const angle = Math.random() * 2 * Math.PI;
+      const radius = 600 + Math.random() * 150; // beyond Pluto
+      icy.style.top = `${600 + radius * Math.sin(angle)}px`;
+      icy.style.left = `${600 + radius * Math.cos(angle)}px`;
+      kuiper.appendChild(icy);
+    }
+  </script>
+</body>
+</html>
